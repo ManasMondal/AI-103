@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}",
+        "X-MCP-Readonly": "true"
+      }
+    },
+    "azure": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@azure/mcp@3.0.3", "server", "start", "--read-only"]
+    },
+    "azure-devops": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@azure-devops/mcp@2.11.1", "${ADO_ORG}", "-a", "azcli"]
+    },
+    "drawio": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@drawio/mcp@1.14.0"]
+    },
+    "playwright": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.87"]
+    }
+  }
+}

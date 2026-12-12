@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai103"
+version = "0.1.0"
+description = "AI-103 practice: shared core for building and deploying agents on Microsoft Foundry"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    # Foundry projects (new) API. 2.x is NOT compatible with 1.x.
+    "azure-ai-projects>=2.3.0",
+    "azure-identity>=1.19.0",
+    "openai>=2.0.0",
+    "python-dotenv>=1.0.1",
+    "azure-monitor-opentelemetry>=1.6.0",
+]
+
+[project.optional-dependencies]
+# Domain extras are added as each lab is built.
+search = ["azure-search-documents"]
+extraction = ["azure-ai-documentintelligence"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "agents", "labs", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

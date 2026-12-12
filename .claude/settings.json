@@ -1,0 +1,90 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pytest*)",
+      "Bash(.venv/Scripts/python.exe -m pytest*)",
+      "Bash(.venv/Scripts/python.exe -m ruff*)",
+      "Bash(ruff *)",
+      "Bash(az bicep build*)",
+      "Bash(az account show*)",
+      "Bash(az version*)",
+      "Bash(az group show*)",
+      "Bash(az group list*)",
+      "Bash(az cognitiveservices account show*)",
+      "Bash(az cognitiveservices account list*)",
+      "Bash(az cognitiveservices model list*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git branch*)",
+      "Bash(podman ps*)",
+      "Bash(podman images*)",
+      "Bash(podman info*)",
+      "Bash(podman version*)"
+    ],
+    "ask": [
+      "Bash(az group delete*)",
+      "Bash(az group create*)",
+      "Bash(az deployment*)",
+      "Bash(az role assignment*)",
+      "Bash(az cognitiveservices account create*)",
+      "Bash(az cognitiveservices account delete*)",
+      "Bash(az cognitiveservices account deployment*)",
+      "Bash(*deploy.ps1*)",
+      "Bash(git push*)",
+      "Bash(pip install*)",
+      "Bash(podman run*)",
+      "Bash(podman build*)",
+      "Bash(podman push*)",
+      "Bash(podman compose*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.prod)",
+      "Edit(./.env)",
+      "Edit(./.env.local)",
+      "Edit(./.env.prod)",
+      "Edit(./ref-questions-answers/**)",
+      "Bash(rm -rf*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_context.py\"",
+            "timeout": 20,
+            "statusMessage": "Checking Azure and repo state..."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_secrets.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_python.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
