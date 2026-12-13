@@ -25,6 +25,12 @@ Exam: AI-103 *Developing AI Apps and Agents on Azure*, 24 Dec 2026. Objectives a
 - Do not edit `ref-questions-answers/`.
 - Keep tool and MCP use proportionate: GitHub MCP is read-only by default; Azure MCP runs `--read-only`.
 
+## Planning in Azure DevOps
+- Planning only (no code) lives in Azure DevOps org `ManasMondal1`, project `AI-103` (Basic process). Source stays in GitHub.
+- Mapping: Epic = exam domain, Issue = lab or user story (tags `lab`, `story`, `demo`, `done-local`), Task = build/verify steps.
+- Sprints: 1 (12-16 Dec), 2 (17-20 Dec), 3 (21-24 Dec, revision and exam). Wiki pages: Home, Requirements, Architecture, Lab-Catalog, Demo-Plan, Working-Agreements.
+- Use the `az devops` / `az boards` CLI for ADO work; the ADO MCP server is not enabled. Ask before creating or changing work items. No secrets or exam questions in work items or wiki.
+
 ## Where to put things
 - New agent: copy `agents/_template/`. New lab: `labs/dN_*/` with the objective it covers.
 - Missed practice questions: `docs/error-log.md` (own rationale + Learn link).
