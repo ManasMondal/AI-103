@@ -1,0 +1,113 @@
+name: Deploy Foundry
+
+# Manual only. Uses Azure OIDC with a user-assigned managed identity (no secrets stored).
+# Environments foundry-preview and foundry-dev must exist; foundry-dev requires an approver.
+# See docs/deploy-pipeline.md for one-time setup.
+on:
+  workflow_dispatch:
+    inputs:
+      foundry_name:
+        description: Globally unique Foundry resource name (becomes the endpoint subdomain)
+        default: ai103-foundry-mm01
+        required: true
+      keep_agent:
+        description: Keep the hello agent version after the run
+        type: boolean
+        default: true
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-foundry
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-ai103
+  LOCATION: eastus
+
+jobs:
+  preview:
+    name: What-if preview
+    runs-on: ubuntu-latest
+    environment: foundry-preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build Bicep
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+      - name: What-if
+        run: |
+          az deployment group what-if \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/main.bicep \
+            --parameters foundryName="${{ inputs.foundry_name }}" location="$LOCATION"
+
+  deploy:
+    name: Deploy infra (approval required)
+    needs: preview
+    runs-on: ubuntu-latest
+    environment: foundry-dev
+    outputs:
+      project_endpoint: ${{ steps.out.outputs.project_endpoint }}
+      model_deployment: ${{ steps.out.outputs.model_deployment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy Bicep
+        run: |
+          az deployment group create \
+            --name ai103-main \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/main.bicep \
+            --parameters foundryName="${{ inputs.foundry_name }}" location="$LOCATION" \
+            --only-show-errors > /dev/null
+      - name: Read outputs (never the connection string)
+        id: out
+        run: |
+          endpoint=$(az deployment group show -g "$RESOURCE_GROUP" -n ai103-main --query properties.outputs.projectEndpoint.value -o tsv)
+          model=$(az deployment group show -g "$RESOURCE_GROUP" -n ai103-main --query properties.outputs.modelDeployment.value -o tsv)
+          echo "project_endpoint=$endpoint" >> "$GITHUB_OUTPUT"
+          echo "model_deployment=$model" >> "$GITHUB_OUTPUT"
+          echo "Deployed. Model deployment: $model"
+
+  hello-agent:
+    name: Run hello agent
+    needs: deploy
+    runs-on: ubuntu-latest
+    environment: foundry-dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Install
+        run: pip install -e .
+      - name: Run hello agent (retries while new role assignments propagate)
+        env:
+          FOUNDRY_PROJECT_ENDPOINT: ${{ needs.deploy.outputs.project_endpoint }}
+          FOUNDRY_MODEL_DEPLOYMENT: ${{ needs.deploy.outputs.model_deployment }}
+          KEEP_FLAG: ${{ inputs.keep_agent && '--keep' || '' }}
+        run: |
+          for attempt in 1 2 3; do
+            echo "Attempt $attempt"
+            if python agents/01_hello_agent/agent.py $KEEP_FLAG; then exit 0; fi
+            [ "$attempt" -lt 3 ] && sleep 60
+          done
+          echo "Hello agent failed after 3 attempts" >&2
+          exit 1

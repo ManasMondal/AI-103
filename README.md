@@ -29,6 +29,8 @@ az login
 ./infra/deploy.ps1 -FoundryName <globally-unique-name>           # deploy, writes .env
 ```
 
+Or deploy through GitHub Actions with keyless OIDC: see [docs/deploy-pipeline.md](docs/deploy-pipeline.md).
+
 If you already have a Foundry project, skip this and copy `.env.example` to `.env`.
 Clean up: `az group delete --name rg-ai103 --yes --no-wait`.
 
