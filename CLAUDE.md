@@ -23,7 +23,7 @@ Exam: AI-103 *Developing AI Apps and Agents on Azure*, 24 Dec 2026. Objectives a
 - The PDF answer keys are unverified. Confirm every concept on Microsoft Learn and cite the page.
 - Ask before anything that creates, changes or deletes Azure resources or role assignments (`infra/deploy.ps1`, `az ... create/delete`, `az role assignment`). Preview with `-WhatIf` first.
 - Do not edit `ref-questions-answers/`.
-- Keep tool and MCP use proportionate: GitHub MCP is read-only by default; Azure MCP runs `--read-only`.
+- Keep tool and MCP use proportionate. GitHub MCP is read-write (limited by the PAT's permissions): ask before merging, deleting branches, or changing repo settings. Azure MCP runs `--read-only`.
 
 ## Planning in Azure DevOps
 - Planning only (no code) lives in Azure DevOps org `ManasMondal1`, project `AI-103` (Basic process). Source stays in GitHub.

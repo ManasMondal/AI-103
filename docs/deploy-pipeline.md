@@ -14,6 +14,9 @@ The workflow logs in to Azure with OIDC. No secret is stored in GitHub or in thi
 - Identity: user-assigned managed identity `id-ai103-github` in resource group `rg-ai103-ci`.
   A managed identity is used because this tenant does not let users register Entra apps.
 - Two federated credentials trust GitHub environments `foundry-preview` and `foundry-dev` of this repo.
+  This repo uses GitHub's **immutable OIDC subject** (owner and repo IDs, not names), so each credential's subject is
+  `repo:ManasMondal@14108213/AI-103@1493394705:environment:<env>`. Check the current prefix with
+  `GET /repos/ManasMondal/AI-103/actions/oidc/customization/sub` (`sub_claim_prefix`). A mismatch fails login with `AADSTS700213`.
 - Roles, scoped to resource group `rg-ai103` only: **Contributor** (deploy Bicep) and **Foundry User** (create agents).
 - The identity lives in its own resource group, so deleting `rg-ai103` never removes it.
 
